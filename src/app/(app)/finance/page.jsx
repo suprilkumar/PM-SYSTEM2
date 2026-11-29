@@ -96,19 +96,21 @@ const TOOLTIP_STYLE = {
             <FinanceNav />
           </div>
 
-          {/* Stats strip */}
-          <StatsStrip
-            summary={summary}
-            monthLabel={monthLabel}
-            totalCount={transactions.length}
-          />
+         
         </div>
       </div>
 
       {/* ── Body ── */}
       <div className="mx-auto w-full max-w-[1600px] space-y-4 px-4 py-4 md:px-6 md:py-6">
+         {/* Stats strip */}
+          <StatsStrip
+            summary={summary}
+            monthLabel={monthLabel}
+            totalCount={transactions.length}
+          />
         {trend && trend.some((t) => t.savings !== 0) && (
           <div className="rounded-2xl border border-border/70 bg-card p-4">
+            
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-semibold">Yearly savings trend</h3>
               <span className="text-xs text-muted-foreground">{year}</span>
