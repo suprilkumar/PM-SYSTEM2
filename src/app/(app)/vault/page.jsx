@@ -1,3 +1,4 @@
+// src/app/(app)/vault/page.jsx
 "use client";
 
 import { useEffect } from "react";
@@ -18,8 +19,16 @@ export default function VaultRoot() {
   }, [data, isLoading, isUnlocked, router]);
 
   if (isLoading || !isUnlocked) {
-    return <p className="p-6 text-sm text-muted-foreground">Loading vault…</p>;
+    return (
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8">
+        <p className="text-sm text-muted-foreground">Loading vault…</p>
+      </div>
+    );
   }
 
-  return <VaultItemList />;
+  return (
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8 md:py-8">
+      <VaultItemList />
+    </div>
+  );
 }

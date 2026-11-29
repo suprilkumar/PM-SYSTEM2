@@ -2,7 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import useSWR from "swr";
 import { toast } from "sonner";
 import {
@@ -16,7 +15,6 @@ import {
 import PageHeader from "@/components/layout/PageHeader";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import CategoryIcon from "@/modules/finance/components/CategoryIcon";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency, tone } from "@/modules/finance/lib/format";
 import { invalidateFinanceCache } from "@/modules/finance/lib/cache";
@@ -76,9 +74,10 @@ export default function TrashPage() {
     if (!confirmPurge) return;
     setPurging(true);
     try {
-      const url = confirmPurge.kind === "transaction"
-        ? "/api/finance/transactions/trash"
-        : "/api/notes/trash";
+      const url =
+        confirmPurge.kind === "transaction"
+          ? "/api/finance/transactions/trash"
+          : "/api/notes/trash";
       const res = await fetch(url, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
@@ -102,121 +101,127 @@ export default function TrashPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 py-6 md:px-8 md:py-8">
-      <PageHeader
-        title="Trash"
-        description={`Items are permanently deleted after ${RETENTION_DAYS} days`}
-        breadcrumbs={[{ label: "Home", href: "/dashboard" }, { label: "Trash" }]}
-        showBack={false}
-      />
+    <div className="h-full w-full overflow-y-auto">
+      <div className="mx-auto w-full max-w-[1400px] px-4 py-6 md:px-8 md:py-8">
+        <PageHeader
+          title="Trash"
+          description={`Items are permanently deleted after ${RETENTION_DAYS} days`}
+          breadcrumbs={[{ label: "Home", href: "/dashboard" }, { label: "Trash" }]}
+          showBack={false}
+        />
 
-      {/* Info banner */}
-      <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-        <div className="text-xs">
-          <div className="font-medium text-amber-900 dark:text-amber-200">
-            Auto-deletion
-          </div>
-          <div className="mt-0.5 text-amber-800/80 dark:text-amber-200/80">
-            Everything in Trash is permanently deleted after {RETENTION_DAYS} days.
-            Restore before then if you need it back.
+        {/* Info banner */}
+        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <div className="text-xs">
+            <div className="font-medium text-amber-900 dark:text-amber-200">
+              Auto-deletion
+            </div>
+            <div className="mt-0.5 text-amber-800/80 dark:text-amber-200/80">
+              Everything in Trash is permanently deleted after {RETENTION_DAYS} days.
+              Restore before then if you need it back.
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Tabs */}
-      <div className="mt-6 flex rounded-lg border bg-background p-0.5 w-fit">
-        {[
-          { v: "transactions", label: "Transactions", icon: Wallet, count: transactions.length },
-          { v: "notes", label: "Notes", icon: StickyNote, count: notes.length },
-        ].map(({ v, label, icon: Icon, count }) => (
-          <button
-            key={v}
-            onClick={() => setTab(v)}
-            className={cn(
-              "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition md:px-4 md:py-2 md:text-sm",
-              tab === v
-                ? "bg-gradient-to-r from-primary to-magenta-500 text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:bg-accent hover:text-foreground"
-            )}
-          >
-            <Icon className="h-4 w-4" />
-            {label}
-            {((v === "transactions" && !txLoading) ||
-              (v === "notes" && !noteLoading)) && (
-              <span
-                className={cn(
-                  "ml-1 rounded-full px-1.5 text-[10px] tabular-nums",
-                  tab === v
-                    ? "bg-primary-foreground/20 text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
-                )}
-              >
-                {count}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+        {/* Tabs */}
+        <div className="mt-6 flex w-fit rounded-lg border bg-background p-0.5">
+          {[
+            { v: "transactions", label: "Transactions", icon: Wallet, count: transactions.length },
+            { v: "notes", label: "Notes", icon: StickyNote, count: notes.length },
+          ].map(({ v, label, icon: Icon, count }) => (
+            <button
+              key={v}
+              onClick={() => setTab(v)}
+              className={cn(
+                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition md:px-4 md:py-2 md:text-sm",
+                tab === v
+                  ? "bg-gradient-to-r from-primary to-magenta-500 text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+              {((v === "transactions" && !txLoading) ||
+                (v === "notes" && !noteLoading)) && (
+                <span
+                  className={cn(
+                    "ml-1 rounded-full px-1.5 text-[10px] tabular-nums",
+                    tab === v
+                      ? "bg-primary-foreground/20 text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                  )}
+                >
+                  {count}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
 
-      {/* Content */}
-      <div className="mt-6">
-        {tab === "transactions" ? (
-          txLoading ? (
+        {/* Content */}
+        <div className="mt-6">
+          {tab === "transactions" ? (
+            txLoading ? (
+              <SkeletonList />
+            ) : transactions.length === 0 ? (
+              <EmptyState
+                icon={Wallet}
+                title="No deleted transactions"
+                description="Transactions you delete will show up here for 30 days."
+              />
+            ) : (
+              <div className="divide-y overflow-hidden rounded-2xl border border-border/70 bg-card">
+                {transactions.map((t) => (
+                  <TxnTrashRow
+                    key={t.id}
+                    txn={t}
+                    onRestore={() => handleRestoreTransaction(t.id)}
+                    onPurge={() =>
+                      setConfirmPurge({
+                        id: t.id,
+                        kind: "transaction",
+                        label: t.category?.name,
+                      })
+                    }
+                  />
+                ))}
+              </div>
+            )
+          ) : noteLoading ? (
             <SkeletonList />
-          ) : transactions.length === 0 ? (
+          ) : notes.length === 0 ? (
             <EmptyState
-              icon={Wallet}
-              title="No deleted transactions"
-              description="Transactions you delete will show up here for 30 days."
+              icon={StickyNote}
+              title="No deleted notes"
+              description="Notes you delete will show up here for 30 days."
             />
           ) : (
             <div className="divide-y overflow-hidden rounded-2xl border border-border/70 bg-card">
-              {transactions.map((t) => (
-                <TxnTrashRow
-                  key={t.id}
-                  txn={t}
-                  onRestore={() => handleRestoreTransaction(t.id)}
+              {notes.map((n) => (
+                <NoteTrashRow
+                  key={n.id}
+                  note={n}
+                  onRestore={() => handleRestoreNote(n.id)}
                   onPurge={() =>
-                    setConfirmPurge({ id: t.id, kind: "transaction", label: t.category?.name })
+                    setConfirmPurge({ id: n.id, kind: "note", label: n.title })
                   }
                 />
               ))}
             </div>
-          )
-        ) : noteLoading ? (
-          <SkeletonList />
-        ) : notes.length === 0 ? (
-          <EmptyState
-            icon={StickyNote}
-            title="No deleted notes"
-            description="Notes you delete will show up here for 30 days."
-          />
-        ) : (
-          <div className="divide-y overflow-hidden rounded-2xl border border-border/70 bg-card">
-            {notes.map((n) => (
-              <NoteTrashRow
-                key={n.id}
-                note={n}
-                onRestore={() => handleRestoreNote(n.id)}
-                onPurge={() =>
-                  setConfirmPurge({ id: n.id, kind: "note", label: n.title })
-                }
-              />
-            ))}
-          </div>
-        )}
-      </div>
+          )}
+        </div>
 
-      <ConfirmDialog
-        open={!!confirmPurge}
-        onClose={() => setConfirmPurge(null)}
-        onConfirm={handlePurge}
-        loading={purging}
-        title={`Permanently delete "${confirmPurge?.label}"?`}
-        description="This cannot be undone. The item will be removed from the database immediately."
-        confirmLabel="Delete forever"
-      />
+        <ConfirmDialog
+          open={!!confirmPurge}
+          onClose={() => setConfirmPurge(null)}
+          onConfirm={handlePurge}
+          loading={purging}
+          title={`Permanently delete "${confirmPurge?.label}"?`}
+          description="This cannot be undone. The item will be removed from the database immediately."
+          confirmLabel="Delete forever"
+        />
+      </div>
     </div>
   );
 }
