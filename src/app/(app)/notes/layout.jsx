@@ -53,18 +53,27 @@ export default function NotesLayout({ children }) {
         idMatch && idMatch[1] !== "new" ? idMatch[1] : null;
 
     return (
-        <div className="flex min-h-[calc(100vh-3.5rem)] w-full">
-            {/* Main content */}
-            <div className="min-w-0 flex-1">{children}</div>
+        <div className="flex h-full min-h-0 w-full overflow-hidden">
+            {/* Main content — only this central area scrolls */}
+            <div
+                id="notes-scroll-container"
+                className="min-h-0 min-w-0 flex-1 overflow-y-auto"
+            >
+                {children}
+            </div>
 
-            {/* Desktop right panel */}
+            {/* Desktop right panel — fixed in place, scrolls internally if needed */}
             <div
                 className={cn(
-                    "hidden shrink-0 border-l border-border/60 bg-muted/20 transition-all duration-300 lg:flex lg:flex-col",
+                    "hidden h-full min-h-0 shrink-0 border-l border-border/60 bg-muted/20 transition-all duration-300 lg:flex lg:flex-col",
                     collapsed ? "w-0 overflow-hidden border-l-0" : "w-80"
                 )}
             >
-                {!collapsed && <NotesTreePanel currentNoteId={currentNoteId} />}
+                {!collapsed && (
+                    <div className="min-h-0 flex-1 overflow-y-auto">
+                        <NotesTreePanel currentNoteId={currentNoteId} />
+                    </div>
+                )}
             </div>
 
             {/* Desktop collapse/expand button */}
@@ -110,7 +119,7 @@ export default function NotesLayout({ children }) {
                                 <PanelRightClose className="h-4 w-4" />
                             </button>
                         </div>
-                        <div className="min-h-0 flex-1">
+                        <div className="min-h-0 flex-1 overflow-y-auto">
                             <NotesTreePanel currentNoteId={currentNoteId} />
                         </div>
                     </div>

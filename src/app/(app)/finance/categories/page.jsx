@@ -119,170 +119,172 @@ export default function CategoriesPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-4 py-6 md:px-6 md:py-8">
-      <PageHeader
-        title="Categories"
-        description="Domains and custom entries for your transactions"
-        breadcrumbs={[
-          { label: "Finance", href: "/finance" },
-          { label: "Categories" },
-        ]}
-        actions={
-          <Button size="sm" className="gap-1.5" onClick={() => openCreate()}>
-            <Plus className="h-4 w-4" />
-            New category
-          </Button>
-        }
-      />
+    <div className="h-full w-full overflow-y-auto">
+      <div className="mx-auto w-full max-w-[1600px] px-4 py-6 md:px-6 md:py-8">
+        <PageHeader
+          title="Categories"
+          description="Domains and custom entries for your transactions"
+          breadcrumbs={[
+            { label: "Finance", href: "/finance" },
+            { label: "Categories" },
+          ]}
+          actions={
+            <Button size="sm" className="gap-1.5" onClick={() => openCreate()}>
+              <Plus className="h-4 w-4" />
+              New category
+            </Button>
+          }
+        />
 
-      <div className="mt-4">
-        <FinanceNav />
-      </div>
-
-      {/* Controls */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        <div className="flex rounded-lg border bg-background p-0.5">
-          {["expense", "income"].map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-xs font-medium capitalize transition md:px-4 md:py-2 md:text-sm",
-                tab === t
-                  ? "bg-gradient-to-r from-primary to-magenta-500 text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
-              )}
-            >
-              {t}
-            </button>
-          ))}
+        <div className="mt-4">
+          <FinanceNav />
         </div>
 
-        <button
-          onClick={() => setShowArchived((s) => !s)}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition",
-            showArchived
-              ? "border-amber-500/40 bg-amber-500/10 text-amber-600"
-              : "border-border bg-background text-muted-foreground hover:border-primary/40"
-          )}
-        >
-          {showArchived ? (
-            <ArchiveRestore className="h-3.5 w-3.5" />
-          ) : (
-            <Archive className="h-3.5 w-3.5" />
-          )}
-          {showArchived ? "Showing archived" : "Show archived"}
-        </button>
-
-        <div className="relative w-full md:w-64">
-          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search categories…"
-            className="h-9 pl-8 text-sm"
-          />
-        </div>
-
-        <div className="ml-auto flex rounded-lg border bg-background p-0.5">
-          {VIEWS.map(({ v, icon: Icon, label }) => (
-            <button
-              key={v}
-              onClick={() => setView(v)}
-              className={cn(
-                "grid h-8 w-8 place-items-center rounded-md transition",
-                view === v
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-accent"
-              )}
-              aria-label={label}
-              title={label}
-            >
-              <Icon className="h-4 w-4" />
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="mt-6">
-        {isLoading ? (
-          <div className="space-y-3">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+        {/* Controls */}
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <div className="flex rounded-lg border bg-background p-0.5">
+            {["expense", "income"].map((t) => (
+              <button
+                key={t}
+                onClick={() => setTab(t)}
+                className={cn(
+                  "rounded-md px-3 py-1.5 text-xs font-medium capitalize transition md:px-4 md:py-2 md:text-sm",
+                  tab === t
+                    ? "bg-gradient-to-r from-primary to-magenta-500 text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                )}
+              >
+                {t}
+              </button>
             ))}
           </div>
-        ) : tops.length === 0 ? (
-          <EmptyState
-            showArchived={showArchived}
-            tab={tab}
-            onCreate={() => openCreate()}
-          />
-        ) : view === "tree" ? (
-          <TreeView
-            tops={tops}
-            childrenOf={childrenOf}
-            showArchived={showArchived}
-            collapsed={collapsed}
-            setCollapsed={setCollapsed}
-            onEdit={openEdit}
-            onAddSub={openCreate}
-            onArchive={handleArchive}
-            onRestore={handleRestore}
-            onDelete={setConfirmDelete}
-          />
-        ) : view === "cards" ? (
-          <CardsView
-            tops={tops}
-            childrenOf={childrenOf}
-            showArchived={showArchived}
-            onEdit={openEdit}
-            onAddSub={openCreate}
-            onArchive={handleArchive}
-            onRestore={handleRestore}
-            onDelete={setConfirmDelete}
-          />
-        ) : (
-          <CompactView
-            tops={tops}
-            childrenOf={childrenOf}
-            showArchived={showArchived}
-            onEdit={openEdit}
-            onAddSub={openCreate}
-            onArchive={handleArchive}
-            onRestore={handleRestore}
-            onDelete={setConfirmDelete}
-          />
-        )}
+
+          <button
+            onClick={() => setShowArchived((s) => !s)}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition",
+              showArchived
+                ? "border-amber-500/40 bg-amber-500/10 text-amber-600"
+                : "border-border bg-background text-muted-foreground hover:border-primary/40"
+            )}
+          >
+            {showArchived ? (
+              <ArchiveRestore className="h-3.5 w-3.5" />
+            ) : (
+              <Archive className="h-3.5 w-3.5" />
+            )}
+            {showArchived ? "Showing archived" : "Show archived"}
+          </button>
+
+          <div className="relative w-full md:w-64">
+            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search categories…"
+              className="h-9 pl-8 text-sm"
+            />
+          </div>
+
+          <div className="ml-auto flex rounded-lg border bg-background p-0.5">
+            {VIEWS.map(({ v, icon: Icon, label }) => (
+              <button
+                key={v}
+                onClick={() => setView(v)}
+                className={cn(
+                  "grid h-8 w-8 place-items-center rounded-md transition",
+                  view === v
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-accent"
+                )}
+                aria-label={label}
+                title={label}
+              >
+                <Icon className="h-4 w-4" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="mt-6">
+          {isLoading ? (
+            <div className="space-y-3">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+              ))}
+            </div>
+          ) : tops.length === 0 ? (
+            <EmptyState
+              showArchived={showArchived}
+              tab={tab}
+              onCreate={() => openCreate()}
+            />
+          ) : view === "tree" ? (
+            <TreeView
+              tops={tops}
+              childrenOf={childrenOf}
+              showArchived={showArchived}
+              collapsed={collapsed}
+              setCollapsed={setCollapsed}
+              onEdit={openEdit}
+              onAddSub={openCreate}
+              onArchive={handleArchive}
+              onRestore={handleRestore}
+              onDelete={setConfirmDelete}
+            />
+          ) : view === "cards" ? (
+            <CardsView
+              tops={tops}
+              childrenOf={childrenOf}
+              showArchived={showArchived}
+              onEdit={openEdit}
+              onAddSub={openCreate}
+              onArchive={handleArchive}
+              onRestore={handleRestore}
+              onDelete={setConfirmDelete}
+            />
+          ) : (
+            <CompactView
+              tops={tops}
+              childrenOf={childrenOf}
+              showArchived={showArchived}
+              onEdit={openEdit}
+              onAddSub={openCreate}
+              onArchive={handleArchive}
+              onRestore={handleRestore}
+              onDelete={setConfirmDelete}
+            />
+          )}
+        </div>
+
+        <CategoryDialog
+          open={dialogOpen}
+          onClose={() => {
+            setDialogOpen(false);
+            setEditing(null);
+            setParentFor(null);
+          }}
+          initial={editing}
+          type={tab}
+          categories={categories}
+          parentFor={parentFor}
+          onSaved={async () => {
+            await invalidateFinanceCache();
+            mutate();
+          }}
+        />
+
+        <ConfirmDialog
+          open={!!confirmDelete}
+          onClose={() => setConfirmDelete(null)}
+          onConfirm={handleDelete}
+          loading={deleting}
+          title={`Delete "${confirmDelete?.name}"?`}
+          description="This will permanently remove the category. Transactions in it will need to be reassigned."
+          confirmLabel="Delete category"
+        />
       </div>
-
-      <CategoryDialog
-        open={dialogOpen}
-        onClose={() => {
-          setDialogOpen(false);
-          setEditing(null);
-          setParentFor(null);
-        }}
-        initial={editing}
-        type={tab}
-        categories={categories}
-        parentFor={parentFor}
-        onSaved={async () => {
-          await invalidateFinanceCache();
-          mutate();
-        }}
-      />
-
-      <ConfirmDialog
-        open={!!confirmDelete}
-        onClose={() => setConfirmDelete(null)}
-        onConfirm={handleDelete}
-        loading={deleting}
-        title={`Delete "${confirmDelete?.name}"?`}
-        description="This will permanently remove the category. Transactions in it will need to be reassigned."
-        confirmLabel="Delete category"
-      />
     </div>
   );
 }

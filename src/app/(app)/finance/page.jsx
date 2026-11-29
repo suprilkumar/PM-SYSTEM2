@@ -74,8 +74,8 @@ const TOOLTIP_STYLE = {
 
   
 
-  return (
-    <div className="min-h-screen w-full bg-background">
+ return (
+    <div className="h-full w-full overflow-y-auto bg-background">
       {/* ── Sticky top ── */}
       <div className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto w-full max-w-[1600px] space-y-3 px-4 py-3 md:px-6 md:py-5">
@@ -90,11 +90,11 @@ const TOOLTIP_STYLE = {
               </p>
             </div>
             <ActionBar />
- 
           </div>
-                     <div className="mt-4">
-  <FinanceNav />
-</div>
+
+          <div className="mt-4">
+            <FinanceNav />
+          </div>
 
           {/* Stats strip */}
           <StatsStrip
@@ -102,42 +102,41 @@ const TOOLTIP_STYLE = {
             monthLabel={monthLabel}
             totalCount={transactions.length}
           />
-          
         </div>
       </div>
-      {trend && trend.some((t) => t.savings !== 0) && (
-  <div className="rounded-2xl border border-border/70 bg-card p-4">
-    <div className="mb-3 flex items-center justify-between">
-      <h3 className="text-sm font-semibold">Yearly savings trend</h3>
-      <span className="text-xs text-muted-foreground">{year}</span>
-    </div>
-    <div className="h-[140px] w-full">
-      <ResponsiveContainer>
-        <AreaChart data={trend}>
-          <defs>
-            <linearGradient id="dash-trend" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          <Tooltip formatter={(v) => formatCurrency(v)} contentStyle={TOOLTIP_STYLE} />
-          <Area
-            type="monotone"
-            dataKey="savings"
-            stroke="var(--color-primary)"
-            strokeWidth={2}
-            fill="url(#dash-trend)"
-          />
-          <XAxis dataKey="label" fontSize={10} tickLine={false} axisLine={false} />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
-  </div>
-)}
-      
 
       {/* ── Body ── */}
       <div className="mx-auto w-full max-w-[1600px] space-y-4 px-4 py-4 md:px-6 md:py-6">
+        {trend && trend.some((t) => t.savings !== 0) && (
+          <div className="rounded-2xl border border-border/70 bg-card p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-semibold">Yearly savings trend</h3>
+              <span className="text-xs text-muted-foreground">{year}</span>
+            </div>
+            <div className="h-[140px] w-full">
+              <ResponsiveContainer>
+                <AreaChart data={trend}>
+                  <defs>
+                    <linearGradient id="dash-trend" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <Tooltip formatter={(v) => formatCurrency(v)} contentStyle={TOOLTIP_STYLE} />
+                  <Area
+                    type="monotone"
+                    dataKey="savings"
+                    stroke="var(--color-primary)"
+                    strokeWidth={2}
+                    fill="url(#dash-trend)"
+                  />
+                  <XAxis dataKey="label" fontSize={10} tickLine={false} axisLine={false} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
         {/* Month + year */}
         <MonthTabs
           year={year}
@@ -246,11 +245,10 @@ const TOOLTIP_STYLE = {
         {/* Content */}
         {view === "table" ? (
           loading ? (
-         <>
-         <SkeletonStatGrid />
-        {/* or */}
-        <SkeletonTable rows={5} />
-         </>
+            <>
+              <SkeletonStatGrid />
+              <SkeletonTable rows={5} />
+            </>
           ) : (
             <TransactionsTable transactions={transactions} onDelete={remove} />
           )

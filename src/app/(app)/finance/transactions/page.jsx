@@ -9,8 +9,6 @@ import {
   Plus,
   List,
   PieChart,
-  ArrowLeft,
-  FileSpreadsheet,
 } from "lucide-react";
 import FilterBar from "@/modules/finance/components/FilterBar";
 import TransactionsTable from "@/modules/finance/components/TransactionsTable";
@@ -21,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { SkeletonTable } from "@/components/ui/skeleton";
 import { resolveRange } from "@/modules/finance/lib/dates";
 import { invalidateFinanceCache } from "@/modules/finance/lib/cache";
+import { formatCurrency } from "@/modules/finance/lib/format";
 import { cn } from "@/core/utils/cn";
 import FinanceNav from "@/modules/finance/components/FinanceNav";
 
@@ -34,8 +33,10 @@ export default function TransactionsPage() {
 
 function TransactionsSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8">
-      <SkeletonTable rows={8} />
+    <div className="h-full w-full overflow-y-auto">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8">
+        <SkeletonTable rows={8} />
+      </div>
     </div>
   );
 }
@@ -126,127 +127,133 @@ function TransactionsInner() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8 md:py-8">
-      <PageHeader
-        title="Transactions"
-        description="Every credit and debit in one place"
-        breadcrumbs={[
-          { label: "Finance", href: "/finance" },
-          { label: "Transactions" },
-        ]}
-        actions={
-          <Link href="/finance/transactions/new">
-            <Button size="sm" className="gap-1.5">
-              <Plus className="h-4 w-4" />
-              Add
-            </Button>
-          </Link>
-        }
-      />
-      <div className="mt-4">
-  <FinanceNav />
-</div>
-
-      {/* View toggle */}
-      <div className="mt-6 flex items-center gap-2">
-        <div className="flex rounded-lg border bg-background p-0.5">
-          {[
-            { v: "table", label: "Transactions", icon: List },
-            { v: "analytics", label: "Analytics", icon: PieChart },
-          ].map(({ v, label, icon: Icon }) => (
-            <button
-              key={v}
-              onClick={() => setView(v)}
-              className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all md:px-4 md:py-2 md:text-sm",
-                view === v
-                  ? "bg-gradient-to-r from-primary to-magenta-500 text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </button>
-          ))}
+    <div className="h-full w-full overflow-y-auto">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8 md:py-8">
+        <PageHeader
+          title="Transactions"
+          description="Every credit and debit in one place"
+          breadcrumbs={[
+            { label: "Finance", href: "/finance" },
+            { label: "Transactions" },
+          ]}
+          actions={
+            <Link href="/finance/transactions/new">
+              <Button size="sm" className="gap-1.5">
+                <Plus className="h-4 w-4" />
+                Add
+              </Button>
+            </Link>
+          }
+        />
+        <div className="mt-4">
+          <FinanceNav />
         </div>
-      </div>
 
-      {/* Filters */}
-      <div className="mt-4">
-        <FilterBar filters={filters} onChange={setFilters} />
-      </div>
-
-      {/* Summary strip */}
-      {!txLoading && transactions.length > 0 && view === "table" && (
-        <div className="mt-4 grid grid-cols-3 gap-2 md:gap-3">
-          <MiniStat
-            label="Credits"
-            value={summary.totalIncome}
-            accent="text-green-600 dark:text-green-500"
-          />
-          <MiniStat
-            label="Debits"
-            value={summary.totalExpense}
-            accent="text-red-600 dark:text-red-500"
-          />
-          <MiniStat
-            label="Net"
-            value={summary.netSavings}
-            accent={
-              summary.netSavings >= 0
-                ? "text-green-600 dark:text-green-500"
-                : "text-red-600 dark:text-red-500"
-            }
-          />
+        {/* View toggle */}
+        <div className="mt-6 flex items-center gap-2">
+          <div className="flex rounded-lg border bg-background p-0.5">
+            {[
+              { v: "table", label: "Transactions", icon: List },
+              { v: "analytics", label: "Analytics", icon: PieChart },
+            ].map(({ v, label, icon: Icon }) => (
+              <button
+                key={v}
+                onClick={() => setView(v)}
+                className={cn(
+                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all md:px-4 md:py-2 md:text-sm",
+                  view === v
+                    ? "bg-gradient-to-r from-primary to-magenta-500 text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-      )}
 
-      {/* Content */}
-      <div className="mt-4">
-        {view === "table" ? (
-          txLoading ? (
-            <SkeletonTable rows={10} />
-          ) : (
-            <TransactionsTable
-              transactions={transactions}
-              sortBy={sort.sortBy}
-              sortDir={sort.sortDir}
-              onSortChange={setSort}
-              onDelete={(id) => {
-                const txn = transactions.find((t) => t.id === id);
-                if (txn) setConfirmDelete(txn);
-              }}
+        {/* Filters */}
+        <div className="mt-4">
+          <FilterBar filters={filters} onChange={setFilters} />
+        </div>
+
+        {/* Summary strip */}
+        {!txLoading && transactions.length > 0 && view === "table" && (
+          <div className="mt-4 grid grid-cols-3 gap-2 md:gap-3">
+            <MiniStat
+              label="Credits"
+              value={summary.totalIncome}
+              accent="text-green-600 dark:text-green-500"
             />
-          )
-        ) : (
-          <AnalyticsDashboard
-            data={reports}
-            loading={reportsLoading && !reports}
-          />
+            <MiniStat
+              label="Debits"
+              value={summary.totalExpense}
+              accent="text-red-600 dark:text-red-500"
+            />
+            <MiniStat
+              label="Net"
+              value={summary.netSavings}
+              accent={
+                summary.netSavings >= 0
+                  ? "text-green-600 dark:text-green-500"
+                  : "text-red-600 dark:text-red-500"
+              }
+            />
+          </div>
         )}
-      </div>
 
-      <ConfirmDialog
-        open={!!confirmDelete}
-        onClose={() => setConfirmDelete(null)}
-        onConfirm={handleDelete}
-        loading={deleting}
-        title={`Delete this transaction?`}
-        description={`${confirmDelete?.category?.name ?? ""} · ${confirmDelete?.description ?? ""}`}
-        confirmLabel="Delete"
-      />
+        {/* Content */}
+        <div className="mt-4">
+          {view === "table" ? (
+            txLoading ? (
+              <SkeletonTable rows={10} />
+            ) : (
+              <TransactionsTable
+                transactions={transactions}
+                sortBy={sort.sortBy}
+                sortDir={sort.sortDir}
+                onSortChange={setSort}
+                onDelete={(id) => {
+                  const txn = transactions.find((t) => t.id === id);
+                  if (txn) setConfirmDelete(txn);
+                }}
+              />
+            )
+          ) : (
+            <AnalyticsDashboard
+              data={reports}
+              loading={reportsLoading && !reports}
+            />
+          )}
+        </div>
+
+        <ConfirmDialog
+          open={!!confirmDelete}
+          onClose={() => setConfirmDelete(null)}
+          onConfirm={handleDelete}
+          loading={deleting}
+          title="Delete this transaction?"
+          description={`${confirmDelete?.category?.name ?? ""} · ${confirmDelete?.description ?? ""}`}
+          confirmLabel="Delete"
+        />
+      </div>
     </div>
   );
 }
 
 function MiniStat({ label, value, accent }) {
-  const { formatCurrency } = require("@/modules/finance/lib/format");
   return (
     <div className="rounded-xl border border-border/70 bg-card p-3">
       <div className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
         {label}
       </div>
-      <div className={cn("mt-1 text-sm font-semibold tabular-nums md:text-base", accent)}>
+      <div
+        className={cn(
+          "mt-1 text-sm font-semibold tabular-nums md:text-base",
+          accent
+        )}
+      >
         {formatCurrency(value, { compact: true })}
       </div>
     </div>

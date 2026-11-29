@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import EditorToolbar from "./EditorToolbar";
 import { editorToPlainText } from "../lib/editor";
 import { cn } from "@/core/utils/cn";
@@ -24,6 +25,17 @@ export default function NoteEditor({ initialHtml = "", onChange }) {
     onChange?.({ html, plainText });
   };
 
+  const scrollNotePane = (target) => {
+    const container =
+      document.getElementById("notes-scroll-container") ??
+      document.scrollingElement;
+    if (!container) return;
+    container.scrollTo({
+      top: target === "top" ? 0 : container.scrollHeight,
+      behavior: "smooth",
+    });
+  };
+
   const runCommand = ({ cmd, arg, custom }) => {
     if (!ref.current) return;
     ref.current.focus();
@@ -39,66 +51,66 @@ export default function NoteEditor({ initialHtml = "", onChange }) {
     emitChange();
   };
 
-const onKeyDown = (e) => {
-  const mod = e.metaKey || e.ctrlKey;
+  const onKeyDown = (e) => {
+    const mod = e.metaKey || e.ctrlKey;
 
-  // ── Detect if caret is inside a blockquote/pre and Enter pressed twice ──
-  if (e.key === "Enter" && !e.shiftKey && !mod) {
-    const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0) {
-      let node = sel.getRangeAt(0).startContainer;
-      if (node.nodeType === 3) node = node.parentNode;
+    // ── Detect if caret is inside a blockquote/pre and Enter pressed twice ──
+    if (e.key === "Enter" && !e.shiftKey && !mod) {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0) {
+        let node = sel.getRangeAt(0).startContainer;
+        if (node.nodeType === 3) node = node.parentNode;
 
-      // Find the nearest block-level ancestor
-      let block = node;
-      while (block && block !== ref.current) {
-        const tag = block.tagName?.toLowerCase();
-        if (tag === "blockquote" || tag === "pre") break;
-        block = block.parentNode;
-      }
+        // Find the nearest block-level ancestor
+        let block = node;
+        while (block && block !== ref.current) {
+          const tag = block.tagName?.toLowerCase();
+          if (tag === "blockquote" || tag === "pre") break;
+          block = block.parentNode;
+        }
 
-      // If we're inside one, check whether the current block is empty
-      if (block && block !== ref.current) {
-        const text = (block.textContent ?? "").trim();
-        if (!text || text === "\n") {
-          e.preventDefault();
-          // Exit: replace block with a paragraph
-          const p = document.createElement("p");
-          p.innerHTML = "<br>";
-          block.parentNode.replaceChild(p, block);
-          const range = document.createRange();
-          range.setStart(p, 0);
-          range.collapse(true);
-          const sel2 = window.getSelection();
-          sel2.removeAllRanges();
-          sel2.addRange(range);
-          emitChange();
-          return;
+        // If we're inside one, check whether the current block is empty
+        if (block && block !== ref.current) {
+          const text = (block.textContent ?? "").trim();
+          if (!text || text === "\n") {
+            e.preventDefault();
+            // Exit: replace block with a paragraph
+            const p = document.createElement("p");
+            p.innerHTML = "<br>";
+            block.parentNode.replaceChild(p, block);
+            const range = document.createRange();
+            range.setStart(p, 0);
+            range.collapse(true);
+            const sel2 = window.getSelection();
+            sel2.removeAllRanges();
+            sel2.addRange(range);
+            emitChange();
+            return;
+          }
         }
       }
     }
-  }
 
-  // ── Modifier shortcuts ──
-  if (!mod) return;
-  const key = e.key.toLowerCase();
-  const map = {
-    b: { cmd: "bold" },
-    i: { cmd: "italic" },
-    u: { cmd: "underline" },
-    1: { cmd: "formatBlock", arg: "H1" },
-    2: { cmd: "formatBlock", arg: "H2" },
-    3: { cmd: "formatBlock", arg: "H3" },
-    0: { cmd: "formatBlock", arg: "P" },
-    // Shift+Cmd+7 → quote, Shift+Cmd+8 → code (convenience)
-    "&": { cmd: "formatBlock", arg: "BLOCKQUOTE" },
-    "*": { cmd: "formatBlock", arg: "PRE" },
+    // ── Modifier shortcuts ──
+    if (!mod) return;
+    const key = e.key.toLowerCase();
+    const map = {
+      b: { cmd: "bold" },
+      i: { cmd: "italic" },
+      u: { cmd: "underline" },
+      1: { cmd: "formatBlock", arg: "H1" },
+      2: { cmd: "formatBlock", arg: "H2" },
+      3: { cmd: "formatBlock", arg: "H3" },
+      0: { cmd: "formatBlock", arg: "P" },
+      // Shift+Cmd+7 → quote, Shift+Cmd+8 → code (convenience)
+      "&": { cmd: "formatBlock", arg: "BLOCKQUOTE" },
+      "*": { cmd: "formatBlock", arg: "PRE" },
+    };
+    if (map[key]) {
+      e.preventDefault();
+      runCommand(map[key]);
+    }
   };
-  if (map[key]) {
-    e.preventDefault();
-    runCommand(map[key]);
-  }
-};
 
   const onPaste = (e) => {
     e.preventDefault();
@@ -109,18 +121,25 @@ const onKeyDown = (e) => {
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">Formatting</span>
-        <button
-          type="button"
-          onClick={() => setShowToolbar((s) => !s)}
-          className="text-xs text-primary hover:underline"
-        >
-          {showToolbar ? "Hide" : "Show"} toolbar
-        </button>
-      </div>
+      {/* Pinned formatting bar below the page action bar */}
+      <div className="sticky top-[56px] z-10 border-b border-border/60 bg-background/95 py-2 backdrop-blur">
+        <div className="flex items-center justify-between">
+          <span className="text-xs text-muted-foreground">Formatting</span>
+          <button
+            type="button"
+            onClick={() => setShowToolbar((s) => !s)}
+            className="text-xs text-primary hover:underline"
+          >
+            {showToolbar ? "Hide" : "Show"} toolbar
+          </button>
+        </div>
 
-      {showToolbar && <EditorToolbar onCommand={runCommand} />}
+        {showToolbar && (
+          <div className="mt-2">
+            <EditorToolbar onCommand={runCommand} />
+          </div>
+        )}
+      </div>
 
       <div
         ref={ref}
@@ -149,6 +168,28 @@ const onKeyDown = (e) => {
           "empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground"
         )}
       />
+
+      {/* Jump to top / Jump to bottom buttons */}
+      <div className="fixed bottom-6 right-6 z-20 flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => scrollNotePane("top")}
+          className="grid h-9 w-9 place-items-center rounded-full border border-border/70 bg-background/95 text-foreground shadow-md backdrop-blur transition hover:bg-accent"
+          aria-label="Jump to top"
+          title="Jump to top"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => scrollNotePane("bottom")}
+          className="grid h-9 w-9 place-items-center rounded-full border border-border/70 bg-background/95 text-foreground shadow-md backdrop-blur transition hover:bg-accent"
+          aria-label="Jump to bottom"
+          title="Jump to bottom"
+        >
+          <ArrowDown className="h-4 w-4" />
+        </button>
+      </div>
     </div>
   );
 }

@@ -4,21 +4,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import useSWR from "swr";
-import {
-  Plus,
-  Search,
-  StickyNote,
-  Share2,
-  Globe,
-  FolderPlus,
-  Trash2,
-  Pencil,
-  X,
-  LayoutGrid,
-  List,
-  FolderOpen,
-  Sparkles,
-} from "lucide-react";
+import { Plus, Search, StickyNote, Share2, Globe, FolderPlus, Trash2, Pencil, X, LayoutGrid, FolderOpen, Sparkles } from "lucide-react";
 import * as Icons from "lucide-react";
 import { toast } from "sonner";
 import NoteCard from "@/modules/notes/components/NoteCard";
@@ -91,7 +77,11 @@ export default function NotesPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-8 md:py-8">
+    <div
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={handleRootDrop}
+      className="mx-auto min-h-full w-full max-w-[1440px] px-4 py-6 md:px-8 md:py-8"
+    >
       {/* ── Hero header ── */}
       <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-primary/10 via-magenta-500/5 to-transparent p-5 md:p-6">
         <div
@@ -167,7 +157,7 @@ export default function NotesPage() {
 
       {/* ── Search + toolbar ── */}
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="relative min-w-0 flex-1 max-w-md">
+        <div className="relative min-w-0 max-w-md flex-1">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
@@ -209,10 +199,7 @@ export default function NotesPage() {
         ) : (
           <div className="space-y-10">
             {/* Root notes */}
-            <section
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={handleRootDrop}
-            >
+            <section>
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary/10 text-primary">
