@@ -12,7 +12,7 @@ import { cn } from "@/core/utils/cn";
 
 export default function TopNav({
   showApps = true,
-  brandName = "Personal Suite",
+  brandName = "OneSpace",
   brandLogo = null,
 }) {
   const pathname = usePathname();

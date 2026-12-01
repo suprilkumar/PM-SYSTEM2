@@ -23,7 +23,7 @@ export default function Sidebar() {
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-primary via-fuchsia-500 to-magenta-500 text-primary-foreground shadow-lg shadow-primary/25 transition-transform group-hover:scale-105">
           P
         </span>
-        <span className="text-[15px] tracking-tight">Personal Suite</span>
+        <span className="text-[15px] tracking-tight">OneSpace</span>
       </Link>
 
       {/* Apps — scrollable area */}
